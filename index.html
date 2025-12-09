@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi Evident Terintegrasi (CME & HK)</title>
+    <style>
+        /* General Styling */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            margin: 0;
+            background-color: #f4f7f9;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 15px 30px;
+        }
+
+        /* Header Styling */
+        header {
+            text-align: center;
+            border-bottom: 1px solid #e0e0e0;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.8rem;
+            font-weight: 600;
+        }
+
+        /* Mode Selector Styling */
+        .mode-selector {
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .mode-selector label {
+            font-weight: 500;
+            color: #2c3e50;
+        }
+
+        .mode-selector select {
+            padding: 8px 15px;
+            font-size: 1rem;
+            border: 2px solid #3498db;
+            border-radius: 5px;
+            background-color: white;
+            color: #2c3e50;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        
+        .mode-selector select:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+
+        .subtitle {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            color: #7f8c8d;
+            font-size: 1.1rem;
+        }
+
+        .subtitle input {
+            font-family: inherit;
+            font-size: 1.1rem;
+            border: none;
+            border-bottom: 2px solid #bdc3c7;
+            background-color: transparent;
+            text-align: center;
+            color: #34495e;
+            font-weight: 500;
+            padding: 5px;
+        }
+        .subtitle input:focus {
+            outline: none;
+            border-bottom-color: #3498db;
+        }
+        #input-bulan { width: 120px; }
+        #input-tahun { width: 70px; }
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+          -webkit-appearance: none;
+          margin: 0;
+        }
+        input[type=number] {
+          -moz-appearance: textfield;
+        }
+
+        /* Job Section Styling */
+        .job-section h2 {
+            color: #34495e;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            font-size: 1.4rem;
+        }
+
+        .cards-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+            gap: 30px;
+        }
+
+        /* Card Styling */
+        .card {
+            background: #ffffff;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s ease;
+        }
+
+        .card-title {
+            font-weight: 500;
+            font-size: 0.95rem;
+            color: #2c3e50; /* Default color (active) */
+            margin-bottom: 8px;
+            line-height: 1.4;
+            transition: color 0.3s ease;
+        }
+
+        /* Fitur Judul Abu-abu jika kosong */
+        .card.no-evidence .card-title {
+            color: #bdc3c7 !important; /* Abu-abu jika tidak ada foto */
+        }
+        
+        .card.no-evidence {
+            border-left: 4px solid #bdc3c7;
+        }
+
+        .card:not(.no-evidence) {
+            border-left: 4px solid #27ae60; /* Hijau jika ada foto */
+        }
+
+        .card-info {
+            font-size: 0.8rem;
+            color: #7f8c8d;
+            margin-bottom: 15px;
+        }
+
+        .upload-button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            width: 100%;
+            transition: background 0.2s;
+        }
+        
+        .upload-button:hover {
+            background-color: #2980b9;
+        }
+
+        .preview-area {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 0;
+        }
+
+        .preview-area .img-frame {
+            aspect-ratio: 16 / 10;
+            border-radius: 5px;
+            overflow: hidden;
+            border: 1px solid #ddd;
+            background-color: #f0f0f0;
+            position: relative;
+        }
+        
+        .preview-area .img-frame:hover {
+            cursor: pointer;
+            opacity: 0.85;
+        }
+
+        .preview-area img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Loading indicator */
+        .loading-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(52, 152, 219, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        /* Duplicate warning styling */
+        .duplicate-warning {
+            background-color: #fff3cd;
+            border: 1px solid #ffecb5;
+            border-radius: 5px;
+            padding: 10px;
+            margin: 10px 0;
+            color: #856404;
+            font-size: 0.85rem;
+            display: none;
+        }
+
+        .duplicate-warning.show {
+            display: block;
+        }
+
+        .duplicate-warning strong {
+            color: #533f03;
+        }
+
+        .duplicate-actions {
+            margin-top: 8px;
+        }
+
+        .duplicate-actions button {
+            background-color: #ffc107;
+            color: #212529;
+            border: none;
+            padding: 5px 10px;
+            margin: 0 5px 0 0;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .duplicate-actions button.cancel {
+            background-color: #6c757d;
+            color: white;
+        }
+
+        .duplicate-actions button:hover {
+            opacity: 0.8;
+        }
+
+        /* Delete Button */
+        .delete-btn {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background-color: rgba(231, 76, 60, 0.8);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            font-size: 16px;
+            line-height: 24px;
+            text-align: center;
+            cursor: pointer;
+            opacity: 0;
+            transition: opacity 0.2s ease-in-out;
+            font-weight: bold;
+        }
+
+        .img-frame:hover .delete-btn {
+            opacity: 1;
+        }
+        
+        .delete-btn:hover {
+            background-color: #c0392b;
+        }
+
+        /* Footer Styling */
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        footer button {
+            background-color: #16a085;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+        }
+
+        /* Session Controls */
+        .session-controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .session-controls button {
+            background-color: #8e44ad;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: background-color 0.3s;
+        }
+
+        .session-controls button:hover {
+            background-color: #7d3c98;
+        }
+
+        .session-controls button.load {
+            background-color: #e67e22;
+        }
+
+        .session-controls button.load:hover {
+            background-color: #d35400;
+        }
+
+        .session-controls button.clear {
+            background-color: #e74c3c;
+        }
+
+        .session-controls button.clear:hover {
+            background-color: #c0392b;
+        }
+
+        .session-info {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            color: #7f8c8d;
+        }
+
+        .session-info.saved {
+            color: #27ae60;
+            font-weight: 500;
+        }
+
+        #load-session-input {
+            display: none;
+        }
+
+        /* Progress indicator */
+        .progress-indicator {
+            background-color: #ecf0f1;
+            border-radius: 10px;
+            padding: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .progress-bar {
+            background-color: #3498db;
+            height: 20px;
+            border-radius: 10px;
+            transition: width 0.3s ease;
+            position: relative;
+        }
+
+        .progress-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .print-only {
+            display: none;
+        }
+
+        @media print {
+            .upload-button, .screen-only, footer, .delete-btn, .mode-selector, .session-controls, .progress-indicator, .duplicate-warning {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+                font-size: 1.1rem;
+                color: #333;
+                font-weight: 500;
+            }
+            body {
+                background-color: #fff;
+                font-size: 10pt;
+            }
+            .container {
+                max-width: 100%;
+                margin: 0;
+                padding: 0;
+                box-shadow: none;
+            }
+            .card {
+                box-shadow: none;
+                border: 1px solid #ccc;
+                page-break-inside: avoid;
+            }
+            /* Hilangkan border warna saat print, atau pertahankan jika diinginkan */
+            .card.no-evidence {
+                border-left: 1px solid #ccc; 
+            }
+            .card:not(.no-evidence) {
+                border-left: 1px solid #ccc;
+            }
+            .card-title {
+                color: #000 !important; /* Hitam saat diprint */
+            }
+
+             .cards-container {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            header h1 {
+                font-size: 16pt;
+            }
+            .preview-area {
+                grid-template-columns: repeat(4, 1fr) !important;
+                gap: 5px;
+            }
+            .preview-area .img-frame {
+                border: 1px solid #eee;
+                aspect-ratio: 4 / 3;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1 id="app-title">EVIDENT CME & HOUSEKEEPING</h1>
+            
+            <div class="mode-selector screen-only">
+                <label for="checklist-type">Pilih Jenis Checklist:</label>
+                <select id="checklist-type">
+                    <option value="CME">🔧 CME (Teknis)</option>
+                    <option value="HK">🧹 Housekeeping (HK)</option>
+                </select>
+            </div>
+
+            <div class="subtitle screen-only">
+                <span>PERIODE</span>
+                <input type="text" id="input-bulan" value="MEI">
+                <input type="number" id="input-tahun" value="2025">
+            </div>
+            <div class="subtitle print-only" id="print-subtitle"></div>
+        </header>
+
+        <!-- Session Controls -->
+        <div class="session-controls screen-only">
+            <button id="save-session-btn">💾 Simpan Session</button>
+            <button id="load-session-btn" class="load">📁 Muat Session</button>
+            <button id="clear-session-btn" class="clear">🗑️ Hapus Session</button>
+            <input type="file" id="load-session-input" accept=".json">
+        </div>
+
+        <!-- Session Info & Progress -->
+        <div class="session-info screen-only" id="session-info">
+            Belum ada session tersimpan
+        </div>
+
+        <div class="progress-indicator screen-only">
+            <div style="margin-bottom: 5px; font-weight: 500;">Progress Upload</div>
+            <div style="background-color: #bdc3c7; border-radius: 10px; height: 20px; position: relative;">
+                <div class="progress-bar" id="progress-bar" style="width: 0%;">
+                    <div class="progress-text" id="progress-text">0%</div>
+                </div>
+            </div>
+        </div>
+
+        <main id="job-container"></main>
+        
+        <footer class="screen-only">
+            <button id="print-button">Print Laporan</button>
+        </footer>
+    </div>
+    
+    <script>
+        // --- DATASET DEFINITIONS ---
+        
+        const dataCME = [
+            { no: 1, pekerjaan: "PEMELIHARAAN SIPIL & ARSITEKTURAL", sub_pekerjaan: [ { nama: "PEMELIHARAAN DINDING TEMBOK EXTERIOR INTERIOR", jumlah_foto: "Kondisional" }, { nama: "PEMELIHARAAN DINDING ALKOLIK EXTERIOR INTERIOR", jumlah_foto: "Kondisional" }, { nama: "PEMELIHARAAN DINDING KACA", jumlah_foto: "4" }, { nama: "PEMELIHARAAN DINDING KERAMIK", jumlah_foto: "1" }, { nama: "PEMELIHARAAN DINDING MARMER", jumlah_foto: "1" }, { nama: "PEMELIHARAAN DINDING WALLPAPER", jumlah_foto: "1" }, { nama: "PEMELIHARAAN DINDING GLASS BLOCK", jumlah_foto: "Kondisional" }, { nama: "PEMELIHARAAN HALAMAN DAN PAGAR", jumlah_foto: "4" }, { nama: "PEMELIHARAAN JENDELA & PINTU TOILET", jumlah_foto: "4" }, { nama: "PEMELIHARAAN LANTAI GRANITE", jumlah_foto: "4" }, { nama: "PEMELIHARAAN LANTAI KARPET", jumlah_foto: "4" }, { nama: "PEMELIHARAAN LANTAI KERAMIK", jumlah_foto: "4" }, { nama: "PEMELIHARAAN LANTAI MARMER", jumlah_foto: "4" }, { nama: "PEMELIHARAAN LANTAI VYNIL", jumlah_foto: "4" }, { nama: "PEMELIHARAAN FLOOR HINGE", jumlah_foto: "Kondisional" }, { nama: "PEMELIHARAAN PINTU ALUMUNIUM", jumlah_foto: "4" }, { nama: "PEMELIHARAAN PINTU BESI", jumlah_foto: "Kondisional" }, { nama: "PEMELIHARAAN PINTU PANEL KAYU JATI/KAMPER", jumlah_foto: "Kondisional" }, { nama: "PEMELIHARAAN PINTU TANGGA DARURAT", jumlah_foto: "4" }, { nama: "PEMELIHARAAN PLAFOND ACCOUSTIC", jumlah_foto: "Kondisional" }, { nama: "PEMELIHARAAN PLAFOND BETON CAT", jumlah_foto: "Kondisional" }, { nama: "PEMELIHARAAN PLAFOND GYPSUM", jumlah_foto: "Kondisional" } ] },
+            { no: 2, pekerjaan: "PEMELIHARAAN INSTALASI SISTEM PLUMBING", sub_pekerjaan: [ { nama: "PEMELIHARAAN BOOSTER PUMP", jumlah_foto: "20" }, { nama: "PEMELIHARAAN CLOSET", jumlah_foto: "20" }, { nama: "PEMELIHARAAN INSTALASI PIPA", jumlah_foto: "4" }, { nama: "PEMELIHARAAN KRAN", jumlah_foto: "4" }, { nama: "PEMELIHARAAN POMPA AIR", jumlah_foto: "4" }, { nama: "PEMELIHARAAN SEPTIK TANK/STP", jumlah_foto: "Kondisional" }, { nama: "PEMELIHARAAN SHOWER", jumlah_foto: "4" }, { nama: "PEMELIHARAAN URINOIR", jumlah_foto: "20" }, { nama: "PEMELIHARAAN VALVE - VALVE", jumlah_foto: "4" }, { nama: "PEMELIHARAAN WASTAFEL", jumlah_foto: "20" } ] },
+            { no: 3, pekerjaan: "PEMELIHARAAN PABX", sub_pekerjaan: [ { nama: "PEMELIHARAAN JARINGAN TELEKOMUNIKASI (PABX)", jumlah_foto: "20" }, { nama: "PEMELIHARAAN RECTIFIER / UPS PABX", jumlah_foto: "20" } ] },
+            { no: 4, pekerjaan: "PEMELIHARAAN EXHAUST FAN", sub_pekerjaan: [ { nama: "PEMELIHARAAN EXHAUST FAN", jumlah_foto: "4" } ] },
+            { no: 5, pekerjaan: "PEMELIHARAAN AC RUANG ADMIN", sub_pekerjaan: [ { nama: "PEMELIHARAAN AC RUANG ADMIN", jumlah_foto: "Kondisional" } ] },
+            { no: 6, pekerjaan: "PEMELIHARAAN CHILLER", sub_pekerjaan: [ { nama: "PEMELIHARAAN AC CENTRAL", jumlah_foto: "20" }, { nama: "PEMELIHARAAN CHILLER AIR COOLED", jumlah_foto: "4" }, { nama: "PEMELIHARAAN AHU", jumlah_foto: "4" } ] },
+            { no: 7, pekerjaan: "PEMELIHARAAN GENSET", sub_pekerjaan: [ { nama: "PEMELIHARAAN GENSET", jumlah_foto: "4" } ] },
+            { no: 8, pekerjaan: "PEMELIHARAAN INSTALASI LISTRIK", sub_pekerjaan: [ { nama: "PEMELIHARAAN INSTALASI LISTRIK", jumlah_foto: "4" }, { nama: "INSTALASI PENERANGAN", jumlah_foto: "20" } ] },
+            { no: 9, pekerjaan: "PEMELIHARAAN LIFT", sub_pekerjaan: [ { nama: "PEMELIHARAAN LIFT", jumlah_foto: "20" } ] },
+            { no: 10, pekerjaan: "PEMELIHARAAN SYSTEM FAP/FA/FH", sub_pekerjaan: [ { nama: "PERALATAN UTAMA/PANEL", jumlah_foto: "20" }, { nama: "PEMELIHARAAN ADRESSABLE ALARM SOUNDER", jumlah_foto: "4" }, { nama: "PEMELIHARAAN ADDRESSABLE MANUAL CALL POINT", jumlah_foto: "4" }, { nama: "PEMELIHARAAN ADDRESSABLE OPTICAL SMOKE & HEAD DETECOR", jumlah_foto: "4" }, { nama: "PEMELIHARAAN JUNCTION BOX FIRE ALARM", jumlah_foto: "4" }, { nama: "PEMELIHARAAN PILOT LAMP/ XENON FLASER", jumlah_foto: "1" }, { nama: "PEMELIHARAAN ALARM BELL", jumlah_foto: "1" }, { nama: "PEMELIHARAAN COMBINATION TYPE HEAD DETECTOR", jumlah_foto: "1" }, { nama: "PEMELIHARAAN GLASS SENSOR", jumlah_foto: "4" }, { nama: "PEMELIHARAAN INDICATION LAMP", jumlah_foto: "1" }, { nama: "PEMELIHARAAN IONIZATION SMOKE DETECTOR", jumlah_foto: "20" }, { nama: "PEMELIHARAAN MANUAL ALARM", jumlah_foto: "4" }, { nama: "PEMELIHARAAN AIR VENT DIA 1", jumlah_foto: "4" }, { nama: "PEMELIHARAAN BUTTERFLY VALVE DIA 6 LONG STEM", jumlah_foto: "4" }, { nama: "PEMELIHARAAN CHECK VALVE", jumlah_foto: "4" }, { nama: "PEMELIHARAAN HYDRANT PILLAR (HP) TWO WAYS TYPE H.14", jumlah_foto: "4" }, { nama: "PEMELIHARAAN UNIT HYDRANT BOX TYPE B", jumlah_foto: "4" }, { nama: "PEMELIHARAAN POMPA HYDRANT BED DI GEDUNG/ELECTRIK", jumlah_foto: "Kondisional" }, { nama: "PEMELIHARAAN DIESEL HYDRANT BOX", jumlah_foto: "4" }, { nama: "PEMELIHARAAN JOCKEY POMP", jumlah_foto: "4" }, { nama: "PEMELIHARAAN APAR", jumlah_foto: "4" } ] },
+            { no: 11, pekerjaan: "PENGOPERASIAN DAN PEMELIHARAAN BUILDING AUTOMATIC SYSTEM (BAS)", sub_pekerjaan: [ { nama: "PEMELIHARAAN BAS", jumlah_foto: "20" } ] },
+            { no: 12, pekerjaan: "PENGOPERASIAN DAN PEMELIHARAAN SYSTEM CCTV", sub_pekerjaan: [ { nama: "PEMELIHARAAN MULTIPLEEXER DUPLEX K -16 (DX Pro-16)", jumlah_foto: "20" }, { nama: "PEMELIHARAAN MONITOR - KAMERA 8 - 20", jumlah_foto: "20" }, { nama: "PEMELIHARAAN VIDEO RECORDER/HARD DISK", jumlah_foto: "20" }, { nama: "PEMELIHARAAN PAN/TILT/ZOOM CONTROLLER", jumlah_foto: "20" }, { nama: "PEMELIHARAAN CCTV CAMERA", jumlah_foto: "20" } ] },
+            { no: 13, pekerjaan: "PENGOPERASIAN DAN PEMELIHARAAN TATA SUARA", sub_pekerjaan: [ { nama: "PENGOPERASIAN DAN PEMELIHARAAN TATA SUARA", jumlah_foto: "4" } ] },
+            { no: 14, pekerjaan: "PEMELIHARAAN RADIO OUT STATION", sub_pekerjaan: [ { nama: "PEMELIHARAAN RADIO OUT STATION", jumlah_foto: "4" } ] },
+            { no: 15, pekerjaan: "PENGOPERASIAN DAN PEMELIHARAAN AUDIO VISUAL", sub_pekerjaan: [ { nama: "PEMELIHARAAN VIDEO CONFERENCE", jumlah_foto: "20" } ] },
+            { no: 16, pekerjaan: "PENGOPERASIAN DAN PEMELIHARAAN ACCESS CONTROL", sub_pekerjaan: [ { nama: "PENGOPERASIAN DAN PEMELIHARAAN ACCESS CONTROL", jumlah_foto: "20" } ] },
+            { no: 17, pekerjaan: "PEMELIHARAAN PENANGKAL PETIR DAN GROUNDING SYSTEM", sub_pekerjaan: [ { nama: "PEMELIHARAAN GROUNDING SYSTEM", jumlah_foto: "4" } ] }
+        ];
+
+        const dataHK = [
+            { no: 1, pekerjaan: "PEMBERSIHAN DINDING DALAM", sub_pekerjaan: [ { nama: "PEMBERSIHAN DINDING MARMER INDOOR", jumlah_foto: "4" }, { nama: "PEMBERSIHAN DINDING KERAMIK DALAM", jumlah_foto: "4" }, { nama: "PEMBERSIHAN DINDING WALLPAPER DALAM", jumlah_foto: "20" }, { nama: "PEMBERSIHAN DINDING INTERIOR DALAM", jumlah_foto: "20" }, { nama: "PEMBERSIHAN DINDING KAYU DALAM", jumlah_foto: "4" }, { nama: "PEMBERSIHAN DINDING ALKOLIK INTERIOR", jumlah_foto: "4" }, { nama: "PEMBERSIHAN DINDING KACA INTERIOR", jumlah_foto: "20" }, { nama: "PEMBERSIHAN DINDING GLASS BLOK INTERIOR", jumlah_foto: "4" }, { nama: "PEMBERSIHAN DINDING ALUCUBON", jumlah_foto: "4" } ] },
+            { no: 2, pekerjaan: "PEMBERSIHAN DINDING LUAR", sub_pekerjaan: [ { nama: "PEMBERSIHAN DINDING KUSEN ALUMUNIUM LUAR", jumlah_foto: "20" }, { nama: "PEMBERSIHAN DINDING TEMBOK LUAR", jumlah_foto: "1" }, { nama: "PEMBERSIHAN DINDING ALKOLIK LUAR", jumlah_foto: "1" }, { nama: "PEMBERSIHAN DINDING KACA LUAR", jumlah_foto: "1" }, { nama: "PEMBERSIHAN DINDING GLASS BLOK LUAR", jumlah_foto: "1" }, { nama: "PEMBERSIHAN DINDING BULNUSE/SIRIP", jumlah_foto: "1" }, { nama: "PEMBERSIHAN DINDING ALUCUBON", jumlah_foto: "1" } ] },
+            { no: 3, pekerjaan: "PEMBERSIHAN LANTAI", sub_pekerjaan: [ { nama: "PEMBERSIHAN & PERAWATAN LANTAI KARPET", jumlah_foto: "20" }, { nama: "PERAWATAN LANTAI KAYU", jumlah_foto: "20" }, { nama: "PEMBERSIHAN LANTAI KERAMIK/GRANIT", jumlah_foto: "4" }, { nama: "PERAWATAN LANTAI SEMEN", jumlah_foto: "20" }, { nama: "PEMBERSIHAN LANTAI MARMER", jumlah_foto: "20" }, { nama: "PEMBERSIHAN LANTAI KERAMIK TOILET", jumlah_foto: "20" }, { nama: "PEMBERSIHAN LANTAI VYNIL", jumlah_foto: "20" } ] },
+            { no: 4, pekerjaan: "PEMBERSIHAN PLAFON", sub_pekerjaan: [ { nama: "PEMBERSIHAN PLAFON ACUSTIK", jumlah_foto: "4" }, { nama: "PEMBERSIHAN PLAFON GYPSUM", jumlah_foto: "4" }, { nama: "PEMBERSIHAN PLAFON KAYU", jumlah_foto: "4" }, { nama: "PEMBERSIHAN DEFUSER AC", jumlah_foto: "4" } ] },
+            { no: 5, pekerjaan: "PEMBERSIHAN ATAP BANGUNAN", sub_pekerjaan: [ { nama: "PEMBERSIHAN ATAP BETON", jumlah_foto: "1" }, { nama: "PEMBERSIHAN ATAP METAL", jumlah_foto: "1" }, { nama: "PEMBERSIHAN ATAP KANOPI", jumlah_foto: "1" }, { nama: "PEMBERSIHAN ATAP KAYU", jumlah_foto: "1" } ] },
+            { no: 6, pekerjaan: "PEMBERSIHAN OUTDOOR BANGUNAN", sub_pekerjaan: [ { nama: "PERAWATAN TANAMAN & PEMBERSIHAN RUMPUT", jumlah_foto: "20" }, { nama: "PEMBERSIHAN PERAWATAN PERKERASAN ASPAL", jumlah_foto: "20" }, { nama: "PEMBERSIHAN PERAWATAN PAVING BLOCK", jumlah_foto: "20" }, { nama: "PEMBERSIHAN & PERAWATAN GRASS BLOK", jumlah_foto: "1" }, { nama: "PEMBERSIHAN PERKERASAN SEMEN", jumlah_foto: "4" }, { nama: "PENYEWAAN BUNGA POT LUAR", jumlah_foto: "20" }, { nama: "PEMBERSIHAN KOLAM", jumlah_foto: "20" }, { nama: "PEMBERSIHAN GUTTER", jumlah_foto: "4" }, { nama: "PEMBERSIHAN TIANG KOLOM STAINLIS", jumlah_foto: "4" } ] },
+            { no: 7, pekerjaan: "PEMBERSIHAN INDOOR BANGUNAN", sub_pekerjaan: [ { nama: "PENYEDIAAN BUNGA DI MEJA FRONTDESK LOBBY UTAMA", jumlah_foto: "4" }, { nama: "PENYEWAAN BUNGA POT DALAM", jumlah_foto: "20" }, { nama: "PENGELOLAAN SAMPAH", jumlah_foto: "20" }, { nama: "PEMBERSIHAN TV", jumlah_foto: "20" }, { nama: "PEMBERSIHAN TERMINAL TELEPHONE", jumlah_foto: "20" }, { nama: "PEMBERSIHAN KULKAS", jumlah_foto: "20" }, { nama: "PEMBERSIHAN GORDYN", jumlah_foto: "1" }, { nama: "PEMBERSIHAN VERTICAL/HORIZONTAL BLIND", jumlah_foto: "1" } ] },
+            { no: 8, pekerjaan: "PEMBERSIHAN MEUBELAIR", sub_pekerjaan: [ { nama: "PEMBERSIHAN KURSI KERJA EKSEKUTIF", jumlah_foto: "20" }, { nama: "PEMBERSIHAN KURSI RAPAT", jumlah_foto: "20" }, { nama: "PEMBERSIHAN KURSI RESEPTIONIS", jumlah_foto: "20" }, { nama: "PEMBERSIHAN KURSI RUANG MAKAN", jumlah_foto: "20" }, { nama: "PEMBERSIHAN KURSI STAF", jumlah_foto: "20" }, { nama: "PEMBERSIHAN KURSI TAMU", jumlah_foto: "20" }, { nama: "PEMBERSIHAN MEJA EKSEKUTIF", jumlah_foto: "20" }, { nama: "PEMBERSIHAN MEJA RAPAT", jumlah_foto: "20" }, { nama: "PEMBERSIHAN MEJA RESEPTIONIS", jumlah_foto: "20" }, { nama: "PEMBERSIHAN MEJA RUANG MAKAN", jumlah_foto: "20" }, { nama: "PEMBERSIHAN MEJA STAF", jumlah_foto: "20" }, { nama: "PEMBERSIHAN MEJA TAMU", jumlah_foto: "20" }, { nama: "PEMBERSIHAN LEMARI ARSIP BESI", jumlah_foto: "4" }, { nama: "PEMBERSIHAN LEMARI RAK BUKU/KREDENSA", jumlah_foto: "4" }, { nama: "PEMBERSIHAN LEMARI ARSIP KAYU", jumlah_foto: "20" }, { nama: "PEMBERSIHAN FILLING KABINET", jumlah_foto: "20" }, { nama: "PEMBERSIHAN KITCHEN SET", jumlah_foto: "20" } ] },
+            { no: 9, pekerjaan: "PEKERJAAN PEST & RODENT CONTROL", sub_pekerjaan: [ { nama: "PENGECEKAN TERHADAP LOKASI HAMA TIKUS DAN SERANGGA BERKALA", jumlah_foto: "4" }, { nama: "PENYEMPROTAN / FOGGING", jumlah_foto: "1" }, { nama: "PENGUMPANAN RACUN TIKUS / RODENT CONTROL", jumlah_foto: "1" } ] },
+            { no: 10, pekerjaan: "PEKERJAAN HYGIENE SERVICE", sub_pekerjaan: [ { nama: "PENYEDIAAN PENGHARUM RUANGAN DI TEMPAT TERTENTU", jumlah_foto: "1" }, { nama: "PENYEDIAAN PENGHARUM TOILET", jumlah_foto: "4" } ] }
+        ];
+
+        // Global Variables
+        let currentType = 'CME'; // Default
+        const uploadedImageHashes = new Map();
+        
+        // --- HELPER FUNCTIONS ---
+
+        function compressImage(file, maxWidth = 640, maxHeight = 480, quality = 0.5) {
+            return new Promise((resolve) => {
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                const img = new Image();
+
+                img.onload = () => {
+                    let { width, height } = img;
+                    if (width > maxWidth) {
+                        height = (height * maxWidth) / width;
+                        width = maxWidth;
+                    }
+                    if (height > maxHeight) {
+                        width = (width * maxHeight) / height;
+                        height = maxHeight;
+                    }
+                    canvas.width = width;
+                    canvas.height = height;
+                    ctx.drawImage(img, 0, 0, width, height);
+                    canvas.toBlob((blob) => resolve(blob), file.type, quality);
+                };
+                img.src = URL.createObjectURL(file);
+            });
+        }
+
+        function generateImageHash(file) {
+            return new Promise((resolve) => {
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                const img = new Image();
+                img.onload = () => {
+                    canvas.width = 16;
+                    canvas.height = 16;
+                    ctx.drawImage(img, 0, 0, 16, 16);
+                    const imageData = ctx.getImageData(0, 0, 16, 16);
+                    const pixels = imageData.data;
+                    let hash = '';
+                    for (let i = 0; i < pixels.length; i += 4) {
+                        const gray = Math.round(0.299 * pixels[i] + 0.587 * pixels[i + 1] + 0.114 * pixels[i + 2]);
+                        hash += gray.toString(36);
+                    }
+                    hash += '_' + file.size.toString(36);
+                    resolve(hash);
+                };
+                img.src = URL.createObjectURL(file);
+            });
+        }
+
+        function calculateHashSimilarity(hash1, hash2) {
+            if (hash1 === hash2) return 100;
+            const [pixels1, size1] = hash1.split('_');
+            const [pixels2, size2] = hash2.split('_');
+            const sizeRatio = Math.min(parseInt(size1, 36), parseInt(size2, 36)) / 
+                             Math.max(parseInt(size1, 36), parseInt(size2, 36));
+            if (sizeRatio < 0.8) return 0;
+            let matches = 0;
+            const minLength = Math.min(pixels1.length, pixels2.length);
+            for (let i = 0; i < minLength; i++) {
+                if (pixels1[i] === pixels2[i]) matches++;
+            }
+            return (matches / minLength) * 100;
+        }
+
+        // --- CORE LOGIC ---
+
+        function updateCardStyle(card) {
+            const previewArea = card.querySelector('.preview-area');
+            // Jika ada foto, hapus class no-evidence (jadi biru). Jika tidak, tambah class no-evidence (jadi abu-abu)
+            if (previewArea && previewArea.children.length > 0) {
+                card.classList.remove('no-evidence');
+            } else {
+                card.classList.add('no-evidence');
+            }
+        }
+
+        function updateProgress() {
+            let totalCards = 0;
+            let cardsWithImages = 0;
+
+            document.querySelectorAll('.card').forEach(card => {
+                totalCards++;
+                const previewArea = card.querySelector('.preview-area');
+                if (previewArea && previewArea.children.length > 0) {
+                    cardsWithImages++;
+                    card.classList.remove('no-evidence'); // Pastikan style benar
+                } else {
+                    card.classList.add('no-evidence');
+                }
+            });
+
+            const percentage = totalCards > 0 ? Math.round((cardsWithImages / totalCards) * 100) : 0;
+            const progressBar = document.getElementById('progress-bar');
+            const progressText = document.getElementById('progress-text');
+            
+            if (progressBar && progressText) {
+                progressBar.style.width = percentage + '%';
+                progressText.textContent = percentage + '%';
+            }
+        }
+
+        function renderJobs(type) {
+            const mainContainer = document.getElementById('job-container');
+            mainContainer.innerHTML = ''; // Clear existing
+            
+            // Set Header Title based on type
+            const appTitle = document.getElementById('app-title');
+            if (type === 'CME') {
+                appTitle.textContent = "EVIDENT CME";
+            } else {
+                appTitle.textContent = "EVIDENT PENGELOLAAN HOUSEKEEPING";
+            }
+
+            const data = type === 'CME' ? dataCME : dataHK;
+
+            data.forEach(job => {
+                const section = document.createElement('section');
+                section.classList.add('job-section');
+                section.innerHTML = `<h2>${job.no}. ${job.pekerjaan}</h2>`;
+                const cardsContainer = document.createElement('div');
+                cardsContainer.classList.add('cards-container');
+                
+                job.sub_pekerjaan.forEach((sub, index) => {
+                    const card = document.createElement('div');
+                    card.classList.add('card');
+                    // Tambahkan class no-evidence secara default karena kosong
+                    card.classList.add('no-evidence');
+                    
+                    const uniqueId = `file-input-${job.no}-${index}`;
+                    
+                    card.innerHTML = `
+                        <div class="card-title">${sub.nama}</div>
+                        <div class="card-info">Jumlah Foto: <strong>${sub.jumlah_foto}</strong></div>
+                        <div class="duplicate-warning" id="duplicate-warning-${uniqueId}">
+                            <strong>⚠️ Gambar Serupa Terdeteksi!</strong>
+                            <div id="duplicate-message-${uniqueId}"></div>
+                            <div class="duplicate-actions">
+                                <button onclick="proceedWithDuplicate('${uniqueId}')">Tetap Upload</button>
+                                <button class="cancel" onclick="cancelDuplicate('${uniqueId}')">Batal</button>
+                            </div>
+                        </div>
+                        <input type="file" id="${uniqueId}" multiple accept="image/*" style="display:none;">
+                        <button class="upload-button" onclick="document.getElementById('${uniqueId}').click()">Upload Foto</button>
+                        <div class="preview-area" id="preview-${uniqueId}"></div>
+                    `;
+                    cardsContainer.appendChild(card);
+                    
+                    // Attach Event Listeners
+                    const fileInput = card.querySelector(`#${uniqueId}`);
+                    const previewArea = card.querySelector(`#preview-${uniqueId}`);
+                    
+                    fileInput.addEventListener('change', event => {
+                        const files = event.target.files;
+                        if (files.length > 0) {
+                            previewArea.style.marginTop = '15px';
+                        }
+                        for (const file of files) {
+                            addImageToPreview(file, uniqueId);
+                        }
+                        event.target.value = null;
+                    });
+                });
+                section.appendChild(cardsContainer);
+                mainContainer.appendChild(section);
+            });
+            
+            // Reset Hashes and Progress when switching completely
+            // NOTE: In a more complex app we might want to cache data when switching.
+            // For now, we clear to keep it simple as per "load session" flow.
+            // uploadedImageHashes.clear(); // We don't clear hashes to prevent dups across sections if wanted, but here we assume clean slate usually.
+            // Actually, let's keep hashes so users can't upload same photo in different sections if they switch back and forth without reload.
+            
+            updateProgress();
+        }
+
+        async function addImageToPreview(file, cardId, skipDuplicateCheck = false) {
+            const card = document.getElementById(cardId).closest('.card');
+            const previewArea = card.querySelector('.preview-area');
+            const subName = card.querySelector('.card-title').textContent;
+
+            // Check duplicate
+            if (!skipDuplicateCheck) {
+                const fileHash = await generateImageHash(file);
+                let duplicateFound = false;
+                let duplicateLocation = '';
+                let similarityPercentage = 0;
+
+                for (const [hash, info] of uploadedImageHashes) {
+                    const similarity = calculateHashSimilarity(fileHash, hash);
+                    if (similarity > 85) {
+                        duplicateFound = true;
+                        similarityPercentage = Math.round(similarity);
+                        duplicateLocation = info.location;
+                        break;
+                    }
+                }
+
+                if (duplicateFound) {
+                    window.tempDuplicateFile = file;
+                    window.tempDuplicateCardId = cardId;
+                    const warningDiv = document.getElementById(`duplicate-warning-${cardId}`);
+                    const messageDiv = document.getElementById(`duplicate-message-${cardId}`);
+                    messageDiv.innerHTML = `Kemiripan ${similarityPercentage}% dengan gambar di: <strong>${duplicateLocation}</strong>`;
+                    warningDiv.classList.add('show');
+                    return;
+                } else {
+                    uploadedImageHashes.set(fileHash, { location: subName, timestamp: Date.now() });
+                }
+            }
+
+            // Create Frame
+            const frame = document.createElement('div');
+            frame.classList.add('img-frame');
+            
+            const loadingOverlay = document.createElement('div');
+            loadingOverlay.classList.add('loading-overlay');
+            loadingOverlay.textContent = 'Mengompres...';
+            frame.appendChild(loadingOverlay);
+            previewArea.appendChild(frame);
+
+            try {
+                const compressedBlob = await compressImage(file);
+                const img = document.createElement('img');
+                img.src = URL.createObjectURL(compressedBlob);
+                
+                img.onload = () => {
+                    URL.revokeObjectURL(img.src);
+                    if (loadingOverlay.parentNode) loadingOverlay.parentNode.removeChild(loadingOverlay);
+                };
+
+                const deleteBtn = document.createElement('button');
+                deleteBtn.textContent = '×';
+                deleteBtn.classList.add('delete-btn');
+                
+                // Store hash
+                if (!skipDuplicateCheck) {
+                    frame.setAttribute('data-file-hash', await generateImageHash(file));
+                }
+
+                deleteBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const hashToDelete = frame.getAttribute('data-file-hash');
+                    if (hashToDelete) uploadedImageHashes.delete(hashToDelete);
+                    previewArea.removeChild(frame);
+                    updateCardStyle(card); // Update style immediately
+                    updateProgress();
+                });
+
+                frame.appendChild(img);
+                frame.appendChild(deleteBtn);
+
+            } catch (error) {
+                console.error('Error:', error);
+                frame.remove();
+            }
+
+            updateCardStyle(card); // Update style immediately
+            updateProgress();
+        }
+
+        // --- SESSION MANAGEMENT ---
+
+        function saveSession() {
+            const sessionData = {
+                version: '2.0',
+                type: currentType, // Simpan tipe checklist (CME/HK)
+                timestamp: new Date().toISOString(),
+                period: {
+                    bulan: document.getElementById('input-bulan').value,
+                    tahun: document.getElementById('input-tahun').value
+                },
+                images: [],
+                hashes: Array.from(uploadedImageHashes.entries())
+            };
+
+            document.querySelectorAll('.card').forEach((card, cardIndex) => {
+                const cardTitle = card.querySelector('.card-title').textContent;
+                const previewArea = card.querySelector('.preview-area');
+                const cardImages = [];
+
+                if (previewArea) {
+                    previewArea.querySelectorAll('.img-frame img').forEach((img, imgIndex) => {
+                        const canvas = document.createElement('canvas');
+                        const ctx = canvas.getContext('2d');
+                        canvas.width = img.naturalWidth;
+                        canvas.height = img.naturalHeight;
+                        ctx.drawImage(img, 0, 0);
+                        
+                        const base64Data = canvas.toDataURL('image/jpeg', 0.8);
+                        const frame = img.closest('.img-frame');
+                        const hash = frame ? frame.getAttribute('data-file-hash') : null;
+                        
+                        cardImages.push({
+                            id: `${cardIndex}-${imgIndex}`,
+                            data: base64Data,
+                            hash: hash
+                        });
+                    });
+                }
+
+                if (cardImages.length > 0) {
+                    sessionData.images.push({
+                        cardTitle: cardTitle,
+                        cardIndex: cardIndex,
+                        images: cardImages
+                    });
+                }
+            });
+
+            const fileName = `${currentType}_${sessionData.period.bulan}-${sessionData.period.tahun}_${new Date().toISOString().slice(0,10)}.json`;
+            const blob = new Blob([JSON.stringify(sessionData, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = fileName;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            const sessionInfo = document.getElementById('session-info');
+            sessionInfo.textContent = `Session disimpan: ${fileName}`;
+            sessionInfo.classList.add('saved');
+        }
+
+        function loadSession(sessionData) {
+            try {
+                // 1. Switch Mode if needed
+                if (sessionData.type && (sessionData.type === 'CME' || sessionData.type === 'HK')) {
+                    currentType = sessionData.type;
+                    document.getElementById('checklist-type').value = currentType;
+                    renderJobs(currentType); // Re-render kosong dulu
+                }
+
+                // 2. Clear Hashes (karena kita load baru)
+                uploadedImageHashes.clear();
+                if (sessionData.hashes) {
+                    sessionData.hashes.forEach(([hash, info]) => {
+                        uploadedImageHashes.set(hash, info);
+                    });
+                }
+
+                // 3. Set Period
+                if (sessionData.period) {
+                    document.getElementById('input-bulan').value = sessionData.period.bulan;
+                    document.getElementById('input-tahun').value = sessionData.period.tahun;
+                }
+
+                // 4. Restore Images
+                if (sessionData.images) {
+                    sessionData.images.forEach(cardData => {
+                        const cards = document.querySelectorAll('.card');
+                        const targetCard = cards[cardData.cardIndex];
+                        
+                        if (targetCard) {
+                            const previewArea = targetCard.querySelector('.preview-area');
+                            
+                            cardData.images.forEach(imageData => {
+                                const frame = document.createElement('div');
+                                frame.classList.add('img-frame');
+                                
+                                const img = document.createElement('img');
+                                img.src = imageData.data;
+                                
+                                const deleteBtn = document.createElement('button');
+                                deleteBtn.textContent = '×';
+                                deleteBtn.classList.add('delete-btn');
+                                
+                                if (imageData.hash) frame.setAttribute('data-file-hash', imageData.hash);
+
+                                deleteBtn.addEventListener('click', (e) => {
+                                    e.stopPropagation();
+                                    const hashToDelete = frame.getAttribute('data-file-hash');
+                                    if (hashToDelete) uploadedImageHashes.delete(hashToDelete);
+                                    previewArea.removeChild(frame);
+                                    updateCardStyle(targetCard);
+                                    updateProgress();
+                                });
+
+                                frame.appendChild(img);
+                                frame.appendChild(deleteBtn);
+                                previewArea.appendChild(frame);
+                            });
+                            
+                            if (cardData.images.length > 0) {
+                                previewArea.style.marginTop = '15px';
+                            }
+                            // Update style card ini
+                            updateCardStyle(targetCard);
+                        }
+                    });
+                }
+
+                updateProgress();
+                alert(`Session ${currentType} berhasil dimuat!`);
+
+            } catch (error) {
+                console.error(error);
+                alert('File session rusak atau tidak kompatibel.');
+            }
+        }
+
+        function clearSession() {
+            document.querySelectorAll('.preview-area').forEach(area => {
+                area.innerHTML = '';
+                area.style.marginTop = '0';
+            });
+            uploadedImageHashes.clear();
+            updateProgress(); // Ini akan mereset semua style ke "no-evidence" (abu-abu)
+            
+            const sessionInfo = document.getElementById('session-info');
+            sessionInfo.textContent = 'Session dihapus';
+            sessionInfo.classList.remove('saved');
+        }
+
+        // --- GLOBAL HANDLERS FOR DUPLICATE MODAL ---
+        
+        window.proceedWithDuplicate = function(cardId) {
+            const file = window.tempDuplicateFile;
+            document.getElementById(`duplicate-warning-${cardId}`).classList.remove('show');
+            addImageToPreview(file, cardId, true); // true = skip check
+            window.tempDuplicateFile = null;
+        };
+
+        window.cancelDuplicate = function(cardId) {
+            document.getElementById(`duplicate-warning-${cardId}`).classList.remove('show');
+            window.tempDuplicateFile = null;
+        };
+
+        // --- INITIALIZATION ---
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initial Render
+            renderJobs(currentType);
+
+            // Listener Ganti Mode
+            document.getElementById('checklist-type').addEventListener('change', (e) => {
+                if(confirm("Ganti checklist? Data yang belum disimpan di tampilan saat ini akan hilang.")) {
+                    currentType = e.target.value;
+                    uploadedImageHashes.clear(); // Reset hash saat ganti mode agar bersih
+                    renderJobs(currentType);
+                    
+                    const sessionInfo = document.getElementById('session-info');
+                    sessionInfo.textContent = 'Mode berubah - Data direset';
+                    sessionInfo.classList.remove('saved');
+                } else {
+                    e.target.value = currentType; // Kembalikan nilai dropdown
+                }
+            });
+
+            // Listener Save/Load/Clear
+            document.getElementById('save-session-btn').addEventListener('click', saveSession);
+            
+            document.getElementById('load-session-btn').addEventListener('click', () => {
+                document.getElementById('load-session-input').click();
+            });
+
+            document.getElementById('load-session-input').addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                        try {
+                            const sessionData = JSON.parse(event.target.result);
+                            loadSession(sessionData);
+                        } catch (error) {
+                            alert('File session tidak valid!');
+                        }
+                    };
+                    reader.readAsText(file);
+                }
+                e.target.value = '';
+            });
+
+            document.getElementById('clear-session-btn').addEventListener('click', () => {
+                if (confirm('Yakin ingin menghapus semua foto?')) clearSession();
+            });
+
+            // Print
+            document.getElementById('print-button').addEventListener('click', () => {
+                const bulan = document.getElementById('input-bulan').value.toUpperCase();
+                const tahun = document.getElementById('input-tahun').value;
+                const gedung = currentType === 'HK' ? 'GEDUNG GMP SORONG' : '';
+                document.getElementById('print-subtitle').textContent = `PERIODE ${bulan} ${tahun} ${gedung}`;
+                window.print();
+            });
+        });
+    </script>
+</body>
+</html>
